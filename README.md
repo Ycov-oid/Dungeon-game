@@ -1,37 +1,63 @@
-A Console Dungeon Crawler
+# Aether Descent: A Dungeon Crawler
 
-A text-based RPG for the Windows console, written in C. You are a victim of Amos’s endless wars, descending through five dungeon floors to claim the legendary Aether Core. Along the way you’ll fight monsters, gather materials, craft potions, and face bosses that test your brain as much as your blade.
+A dungeon RPG set in the war-torn world of Amos. You are a victim of 147 years of war, descending through five dungeon floors to claim the legendary **Aether Core**. Fight monsters, gather materials, brew potions, and face bosses that test your brain as much as your blade.
 
-Features
-Five dungeon floors, each with three mob encounters followed by a boss
-Puzzle bosses, where attacking means solving a problem under a time limit:
-Geometry Gate – area of a rectangle
-Physics Archer – distance, speed, and time
-Bridge of Pythagoras – hypotenuse calculation
-The Heavy Boulder – force, mass, and acceleration (F = ma)
-M.A.D.Z – type a random signature before the timer runs out
-Crafting system with 12 recipes: healing, strength, and stun potions, plus Return Potions, Monster Aroma, and Intelligence Potions
-Loot and materials that drop per floor, plus gold and XP
-Leveling system that raises your max HP and damage
-Town hub with a Potion Store, Crafting Bench, Church (heal for gold), and Inventory
-Save and load support (savegame.dat)
-Monster Aroma to make a run harder (1.5x stats) for better rewards
-Colorful animated UI: flashing title, loading bar, and typewriter-style backstory
+The game comes in two versions that share the same rules:
 
-How to Play
-Start a New Game and enter your adventurer’s name.
-Visit the Potion Store to stock up on healing potions.
-Enter the Dungeon and pick a floor. Clear three mobs, then face the boss.
-Collect materials, then use the Crafting Bench to make stronger potions.
-Heal at the Church and Save before tackling harder floors.
-Defeat M.A.D.Z on Floor 5 to reach the Aether Core.
-Tip: Intelligence Potions reveal the answer to a boss puzzle, which is very useful on the later floors.
+| Version | Folder | Built with | Play it |
+|---|---|---|---|
+| Console game | `Dungeon/` | C (Windows console) | Compile and run |
+| Web UI | `ui/` | HTML, CSS, JavaScript | Open `ui/index.html` in a browser |
 
-Credits
+## Features
 
-Developed by:
+- **Five dungeon floors**, each with three monster encounters followed by a boss
+- **Puzzle bosses**: attacking means solving a problem before the timer runs out
+- **Crafting system** with 12 recipes: healing, strength, stun, return, aroma and intelligence
+- **Leveling**: gain XP, raise your max HP, restore health at the chapel
+- **Monster Aroma**: make a floor tougher in exchange for bigger rewards
+- **Save and resume**
 
-Rolando Alcantara, 
-Eunice Legaspi, 
-Sophia Ontoria, 
-Rhon Jacob Ramos (ME)
+## The Bosses
+
+| Floor | Boss | Puzzle | Time |
+|---|---|---|---|
+| 1 | Geometry Gate | Area of a rectangle | 10 s |
+| 2 | Physics Archer | Distance, speed and time | 10 s |
+| 3 | The Bridge of Pythagoras | Hypotenuse calculation | 10 s |
+| 4 | The Heavy Boulder | Force, mass and acceleration (F = ma) | 10 s |
+| 5 | M.A.D.Z | Type a random 10-character signature | 8 s |
+
+A wrong answer or a timeout means the boss hits you. An Intelligence Potion reveals the answer to the next puzzle.
+
+## Running the Console Game
+
+Requires Windows and a C compiler such as MinGW `gcc`.
+
+```
+gcc Dungeon/Dungeon.c -o Dungeon/Dungeon.exe -lm
+Dungeon/Dungeon.exe
+```
+
+Use the arrow keys and Enter in the menus. Progress is saved to `savegame.dat`.
+
+## Running the Web UI
+
+No install and no server needed. Open `ui/index.html` in any modern browser. Progress is saved in the browser's local storage. Fonts load from Google Fonts, so the first load needs an internet connection.
+
+In combat, press `1` to strike, `2` to flee and `3` to open the satchel.
+
+## Project Structure
+
+```
+Dungeon-game/
+├─ Dungeon/      C console version
+├─ ui/           Web version (index.html)
+├─ .gitignore
+└─ README.md
+```
+
+## Notes
+
+- The web UI is a separate implementation of the same rules, so it does not need the C program to run.
+- Loot tables and crafting recipes in the web version were rebalanced so each material is reachable and every recipe is craftable.

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aether Descent</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a09;--stone:#1a1613;--stone2:#241e19;--line:#3a2f26;--ink:#e9dfce;--mute:#a39583;--torch:#e8a83e;--ember:#d9692b;--blood:#c0392f;--moss:#4f8a4a;--arcane:#5f82cf;--r:10px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 480px at 50% -8%,#3d2713 0,transparent 70%),var(--bg);color:var(--ink);font:18px/1.5 "Crimson Pro",Georgia,serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1,h2,.nm,.btn{font-family:Cinzel,Georgia,serif}
+h1{font-size:clamp(1.9rem,7vw,3rem);letter-spacing:.14em;text-align:center;margin:.2em 0;color:var(--torch);text-shadow:0 0 26px #e8a83e55}
+h2{font-size:1.25rem;letter-spacing:.1em;margin:0 0 .6em;color:var(--torch)}
+.sub{display:block;text-align:center;color:var(--mute);letter-spacing:.2em;text-transform:uppercase;font-size:.8rem;margin:0}
+.lore,.note{color:var(--mute);font-style:italic}.no{color:var(--mute)}.ok{color:#8fcf86}
+.panel{background:linear-gradient(var(--stone2),var(--stone));border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 10px 40px #0009}
+.hud{display:grid;gap:8px;background:var(--stone);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+@media(min-width:620px){.hud{grid-template-columns:auto 1fr auto;align-items:center;gap:18px}}
+.nm{font-size:1.05rem;letter-spacing:.06em}.lv{color:var(--torch)}.gold{color:var(--torch);font-weight:600}
+.bars{display:grid;gap:6px}
+.bar{position:relative;height:20px;background:#0007;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--moss);transition:width .35s ease-out}
+.bar.xp i{background:var(--arcane)}.bar.foe i,.bar.low i{background:var(--blood)}
+.bar span{position:relative;font-size:.8rem;line-height:18px;padding-left:8px;text-shadow:0 1px 2px #000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.btn{min-height:44px;padding:10px 16px;background:var(--stone2);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-weight:600;letter-spacing:.05em;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.btn:hover{border-color:var(--torch);background:#31281f}.btn:active{transform:scale(.98)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--torch);outline-offset:2px}
+.btn.pri{background:var(--ember);border-color:var(--ember);color:#1a0d05}
+.btn.dng{border-color:var(--blood);color:#f2aaa2}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+kbd{font:.75rem monospace;border:1px solid #0006;border-radius:4px;padding:0 5px;margin-left:6px;opacity:.75}
+.log{min-height:110px;margin:14px 0 0;padding:10px 14px;background:#0006;border-left:3px solid var(--torch);border-radius:4px;color:var(--mute)}
+.log p{margin:2px 0}.log p:last-child{color:var(--ink)}
+input{width:100%;min-height:44px;margin-top:8px;padding:8px 12px;background:#0008;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:1.1rem "Crimson Pro",Georgia,serif}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .btn{flex:none}
+@media(prefers-reduced-motion:no-preference){h1{animation:fl 3.2s ease-in-out infinite}@keyframes fl{50%{text-shadow:0 0 38px #e8a83e88}}}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app"></div></div>
+<script>
+const $=s=>document.querySelector(s),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),
+esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MAT={tears:"Holy Tears",eyes:"Goblin Eyes",cloth:"Goblin Cloth",blood:"Orc Blood",meat:"Orc Meat",venom:"Cobra Venom",scales:"Cobra Scales",dust:"Magic Dust",skull:"Wraith Skull",wyvern:"Wyvern Blood",dragon:"Dragon Blood"};
+const ITM={lh:"Lesser Healing Draught",mh:"Moderate Healing Draught",fh:"Full Healing Draught",ls:"Lesser Might Tonic (×2)",ms:"Moderate Might Tonic (×3)",fs:"Full Might Tonic (×4)",lz:"Lesser Stun Flask (1 turn)",mz:"Moderate Stun Flask (2 turns)",fz:"Full Stun Flask (3 turns)",int:"Sage’s Insight (hint)",ret:"Return Potion",aro:"Monster Aroma"};
+const FX={lh:["h",50],mh:["h",150],fh:["h",300],ls:["m",2],ms:["m",3],fs:["m",4],lz:["z",1],mz:["z",2],fz:["z",3],int:["i"]};
+const FL=[
+{n:"Warrens of the Gate",m:[["Goblin Grunt",50,10,10],["Orc Raider",100,25,25],["Baby Slime",20,5,5]],b:["Geometry Gate",200,20,50,15,"gate",10]},
+{n:"Cobra Caverns",m:[["Greater Slime",20,5,5],["Cave Cobra",120,20,30],["Stone Golem",60,30,10]],b:["Physics Archer",300,40,75,20,"archer",10]},
+{n:"The Wyrm Span",m:[["King Slime",150,30,40],["Elemental Wyvern",200,40,50],["Gold Golem",500,60,100]],b:["The Bridge of Pythagoras",600,70,150,25,"bridge",10]},
+{n:"Boulder Depths",m:[["Emperor Slime",150,30,40],["Earth Dragon",200,40,50],["Titanium Withered Soldier",500,60,100]],b:["The Heavy Boulder",500,0,500,35,"boulder",10]},
+{n:"The Aether Vault",m:[["Undead Sage",150,0,40],["Shadow Wyvern",200,0,50],["Ancient Dragon",500,0,100]],b:["M.A.D.Z",1000,0,2500,40,"madz",8]}];
+const LT=[{g:[5,15],x:10,d:{tears:90,eyes:70,cloth:45}},{g:[15,30],x:25,d:{blood:80,meat:60,venom:35}},{g:[30,60],x:50,d:{scales:70,dust:50,skull:25}},{g:[45,90],x:50,d:{dust:60,skull:40,wyvern:15}},{g:[60,120],x:50,d:{skull:20,wyvern:40,dragon:30}}];
+const RC=[["lh",{tears:3}],["mh",{blood:2,lh:1}],["fh",{dragon:1,mh:1}],["ls",{cloth:3}],["ms",{meat:3}],["fs",{dust:3}],["lz",{eyes:3}],["mz",{venom:3}],["fz",{wyvern:3}],["ret",{tears:5}],["aro",{blood:5}],["int",{skull:5}]];
+const SIG="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const PZ={
+gate:()=>{const a=R(2,9),b=R(2,9);return{q:`Etched on the gate: a rectangle with sides ${a} and ${b}. What is its area?`,a:""+a*b}},
+archer:()=>{const d=R(10,50),s=R(5,9);return{q:`An arrow flies at you from ${d} m away at ${s} m/s. How many whole seconds until it lands? (round down)`,a:""+Math.floor(d/s)}},
+bridge:()=>{const a=R(25,34),b=R(25,34);return{q:`A plank is missing: legs a = ${a} and b = ${b}. What is the hypotenuse c, rounded to a whole number?`,a:""+Math.round(Math.hypot(a,b))}},
+boulder:()=>{const F=R(50,150),m=R(5,15);return{q:`You shove a ${m} kg boulder with ${F} N of force. Acceleration (a = F/m) in m/s², rounded?`,a:""+Math.round(F/m)}},
+madz:()=>{let s="";for(let i=0;i<10;i++)s+=SIG[R(0,61)];return{q:`M.A.D.Z unleashes a Kernel DDoS! Type the signature exactly: <b>${s}</b>`,a:s,t:1}}};
+let P=null,run=null,tm=null,aro=0;const A={};
+const q=k=>P.inv[k]||0,mq=k=>P.mat[k]||0,have=k=>k in ITM?q(k):mq(k),nm=k=>ITM[k]||MAT[k];
+const sv=()=>{try{return JSON.parse(localStorage.getItem("amos"))}catch(e){return null}};
+const bar=(c,v,m,l)=>`<div class="bar ${c}" role="progressbar" aria-label="${l}" aria-valuenow="${Math.max(v,0)}" aria-valuemax="${m}"><i style="width:${Math.max(0,v/m*100)}%"></i><span>${Math.max(v,0)}/${m}</span></div>`;
+const hud=()=>`<header class="hud"><div><b class="nm">${esc(P.name)}</b> <span class="lv">Lv ${P.lv}</span></div><div class="bars">${bar(P.hp/P.mhp<.3?"hp low":"hp",P.hp,P.mhp,"Vitality")}${bar("xp",P.xp,P.lv*100,"Experience")}</div><div class="gold">${P.gold.toFixed(2)} gold</div></header>`;
+const show=h=>{$("#app").innerHTML=(P?hud():"")+h};
+
+function title(){P=null;run=null;clearInterval(tm);const s=sv();
+show(`<section class="panel"><span class="sub">Year 147 of Amos</span><h1>Aether Descent</h1><p class="lore" style="text-align:center">Beneath Amos the Aether Core still sleeps, and empires have bled for it. The wars took everything from you. Now you go down to take it back.</p><label for="nm" class="sub">Name your adventurer</label><input id="nm" maxlength="20" autocomplete="off" value="Wanderer"><div class="grid" style="margin-top:14px"><button class="btn pri" data-a="new">Begin the Descent</button>${s?`<button class="btn" data-a="cont">Resume ${esc(s.name)} · Lv ${s.lv}</button>`:""}</div></section>`)}
+function town(msg){clearInterval(tm);run=null;
+show(`<section class="panel"><h2>The Hollow Hearth</h2><p class="lore">${msg||"Torches gutter at the last lantern. The dungeon mouth yawns beyond."}</p><div class="grid">${[["desc","Descend into the Dungeon"],["shop","Apothecary"],["craft","Alchemist’s Bench"],["chap","Chapel of Mercy"],["bag","Satchel"],["save","Seal Progress"],["quit","Leave to Title"]].map(([a,t])=>`<button class="btn${a=="desc"?" pri":""}" data-a="${a}">${t}</button>`).join("")}</div></section>`)}
+function shop(msg){show(`<section class="panel"><h2>Apothecary</h2><p class="lore">${msg||"Glass clinks in the dark. Draughts for the brave, coin for the wise."}</p><div class="row"><span>Lesser Healing Draught (+50 HP) · 25 gold<br><small class="no">Held: ${q("lh")}</small></span></div><div class="acts">${[1,5,10].map(n=>`<button class="btn" data-a="buy" data-v="${n}" ${P.gold<25*n?"disabled":""}>Buy ×${n} · ${25*n}</button>`).join("")}</div><p><button class="btn" data-a="town">Back to the Hearth</button></p></section>`)}
+function chap(msg){const c=(P.mhp-P.hp)*.5;show(`<section class="panel"><h2>Chapel of Mercy</h2><p class="lore">${msg||(c?"Pale light falls on your wounds.":"You are whole, child.")}</p>${c?`<button class="btn pri" data-a="heal" ${P.gold<c?"disabled":""}>Receive full healing · ${c.toFixed(2)} gold</button>`:""}<p><button class="btn" data-a="town">Back to the Hearth</button></p></section>`)}
+function craft(msg){const can=r=>Object.entries(r).every(([k,n])=>have(k)>=n);
+show(`<section class="panel"><h2>Alchemist’s Bench</h2><p class="lore">${msg||"Mortar, flame and bone. Brew what the dungeon gave you."}</p>${RC.map(([k,r],i)=>`<div class="row"><span>${ITM[k]}<br><small>${Object.entries(r).map(([x,n])=>`<span class="${have(x)>=n?"ok":"no"}">${nm(x)} ${have(x)}/${n}</span>`).join(" · ")}</small></span><button class="btn" data-a="mk" data-v="${i}" ${can(r)?"":"disabled"}>Brew</button></div>`).join("")}<p><button class="btn" data-a="town">Back to the Hearth</button></p></section>`)}
+A.new=()=>{const n=($("#nm").value||"").trim().slice(0,20)||"Wanderer";P={name:n,lv:1,xp:0,mhp:100,hp:100,gold:50,mult:1,inv:{lh:1,ret:2},mat:{}};town("Welcome, "+esc(n)+". Your descent begins.")};
+A.cont=()=>{P=sv();town("Welcome back, "+esc(P.name)+".")};
+A.save=()=>{try{localStorage.setItem("amos",JSON.stringify(P));town("Progress sealed in the ledger.")}catch(e){town("The ledger could not be written here.")}};
+A.quit=title;A.town=()=>town();A.shop=()=>shop();A.chap=()=>chap();A.craft=()=>craft();
+A.buy=n=>{n=+n;if(P.gold<25*n)return;P.gold-=25*n;P.inv.lh=q("lh")+n;shop(`Bought ${n} Lesser Healing Draught${n>1?"s":""}.`)};
+A.heal=()=>{const c=(P.mhp-P.hp)*.5;if(P.gold<c)return;P.gold-=c;P.hp=P.mhp;chap("You are healed by divine light.")};
+A.mk=i=>{const[k,r]=RC[i];if(!Object.entries(r).every(([x,n])=>have(x)>=n))return;for(const x in r){if(x in ITM)P.inv[x]-=r[x];else P.mat[x]-=r[x]}P.inv[k]=q(k)+1;craft(`Brewed: ${ITM[k]}.`)};
+A.bag=()=>{const a=Object.keys(ITM).filter(k=>q(k)>0),b=Object.keys(MAT).filter(k=>mq(k)>0),L=(l,f)=>l.length?l.map(k=>`<div class="row"><span>${nm(k)}</span><b>×${f(k)}</b></div>`).join(""):`<p class="no">Nothing here yet.</p>`;
+show(`<section class="panel"><h2>Satchel</h2><span class="sub" style="text-align:left">Potions &amp; tools</span>${L(a,q)}<span class="sub" style="text-align:left;margin-top:14px">Materials</span>${L(b,mq)}<p><button class="btn" data-a="town">Back to the Hearth</button></p></section>`)};
+A.desc=()=>{show(`<section class="panel"><h2>The Descent</h2><div class="grid">${FL.map((f,i)=>`<button class="btn" data-a="go" data-v="${i}">Floor ${i+1}: ${f.n}<br><small class="no">Boss · ${f.b[0]}</small></button>`).join("")}</div>${q("aro")?`<p><button class="btn ${aro?"pri":""}" data-a="aro">${aro?"Aroma burning: foes +50% stronger, richer":"Burn a Monster Aroma (×"+q("aro")+")"}</button></p>`:""}<p><button class="btn" data-a="town">Back to the Hearth</button></p></section>`)};
+A.aro=()=>{aro=aro?0:1;A.desc()};
+A.go=i=>{run={f:+i,i:0,aro:aro&&q("aro")>0,log:[],st:"menu",hint:0,stun:0};if(run.aro)P.inv.aro--;aro=0;P.mult=1;enc()};
+
+function enc(){if(run.i<3)spawn(FL[run.f].m[R(0,2)]);else if(q("ret")>0){run.st="gate";draw()}else spawn(FL[run.f].b,1)}
+function spawn(m,boss){const k=run.aro?1.5:1,h=Math.floor(m[1]*k);run.m={n:m[0],max:h,hp:h,d:Math.floor(m[2]*k),x:Math.floor(m[3]*k),boss:boss,pen:m[4],pz:m[5],t:m[6]};run.log=[boss?`${m[0]} bars the way. Its riddle awaits.`:`A ${m[0]} lurches out of the dark.`];run.st="menu";draw()}
+A.face=()=>spawn(FL[run.f].b,1);
+A.retreat=()=>{P.inv.ret--;town("You shatter the potion and tumble back to the hearth.")};
+function draw(){const m=run.m,s=run.st;
+if(s=="gate")return show(`<section class="panel"><h2>${FL[run.f].b[0]}</h2><p class="lore">An overwhelming presence presses on you. You carry a Return Potion (×${q("ret")}).</p><div class="acts"><button class="btn pri" data-a="face">Face the Boss</button><button class="btn dng" data-a="retreat">Shatter &amp; Retreat</button></div></section>`);
+let c="";
+if(s=="menu")c=`<div class="acts"><button class="btn pri" data-a="atk">Strike<kbd>1</kbd></button><button class="btn" data-a="flee">Flee<kbd>2</kbd></button><button class="btn" data-a="items">Satchel<kbd>3</kbd></button></div>${m.boss?`<p class="note">Only the correct answer wounds this foe.</p>`:""}`;
+else if(s=="items")c=`<div class="grid">${Object.keys(FX).filter(k=>q(k)>0).map(k=>`<button class="btn" data-a="use" data-v="${k}">${ITM[k]} ×${q(k)}</button>`).join("")||`<p class="no">Nothing usable in your satchel.</p>`}</div><p><button class="btn" data-a="back">Back</button></p>`;
+else if(s=="puz")c=`<p>${run.pz.q}</p>${run.hintOn?`<p class="ok">Insight whispers: ${esc(run.pz.a)}</p>`:""}<div class="bar" style="height:8px"><i id="tb" style="width:100%;background:var(--torch)"></i></div><p class="no">Time left: <b id="ts"></b></p><input id="ans" autocomplete="off" autocapitalize="off" aria-label="Your answer"><div class="acts"><button class="btn pri" data-a="sub">Answer</button></div>`;
+else if(s=="won")c=`<div class="acts"><button class="btn pri" data-a="next">${m.boss?"Return to the Hearth":"Press onward"}</button></div>`;
+else c=`<div class="acts"><button class="btn" data-a="town">Dragged back to the Hearth</button></div>`;
+show(`<section class="panel"><h2>${m.boss?"Boss · ":""}${m.n}</h2>${bar("foe",m.hp,m.max,m.n+" health")}<p class="no">Your strike: ${(20+P.lv*10)*P.mult}${P.mult>1?" (empowered)":""}${run.stun>0?" · Foe stunned: "+run.stun:""}</p><div class="log" aria-live="polite">${run.log.slice(-7).map(l=>`<p>${l}</p>`).join("")}</div>${c}</section>`)}
+function mturn(){const m=run.m;if(run.stun>0){run.stun--;run.log.push(`${m.n} is stunned and cannot act.`)}else if(m.d>0){P.hp-=m.d;run.log.push(`${m.n} strikes you for ${m.d}.`)}else run.log.push(`${m.n} watches in silence.`);P.hp<=0?lose():(run.st="menu",draw())}
+function lose(){clearInterval(tm);P.hp=1;P.mult=1;run.st="lost";run.log.push("You collapse. The dark keeps everything but your last breath.");draw()}
+function win(){clearInterval(tm);const m=run.m,L=LT[run.f],g=R(L.g[0]*100,L.g[1]*100)/100;let x=m.x;if(R(1,100)<=L.x)x=Math.floor(x*1.5);P.gold+=g;P.xp+=x;run.log.push(`${m.n} falls! +${g.toFixed(2)} gold, +${x} XP.`);
+while(P.xp>=P.lv*100){P.xp-=P.lv*100;P.lv++;P.mhp+=20;P.hp=P.mhp;run.log.push(`LEVEL UP! You reach level ${P.lv}. Vitality restored.`)}
+for(const k in L.d)if(R(1,100)<=L.d[k]){P.mat[k]=mq(k)+1;run.log.push(`Looted: ${MAT[k]}.`)}
+run.st="won";draw()}
+A.next=()=>{if(run.m.boss){town(run.f==4?"M.A.D.Z collapses. The Aether Core pulses in your hands. Amos is yours.":`Floor ${run.f+1} is cleared. ${run.m.n} lies broken.`);return}run.i++;enc()};
+A.atk=()=>{const m=run.m,d=(20+P.lv*10)*P.mult;P.mult=1;
+if(m.boss){run.dmg=d;run.pz=PZ[m.pz]();run.hintOn=run.hint;run.hint=0;run.lim=m.t;run.st="puz";draw();tick();const a=$("#ans");a&&a.focus();return}
+m.hp-=d;run.log.push(`You strike ${m.n} for ${d}.`);m.hp<=0?win():mturn()};
+A.flee=()=>{if(Math.random()<.5){town("You scramble back to the hearth, breathless.");return}run.log.push("You fail to escape!");mturn()};
+A.items=()=>{run.st="items";draw()};A.back=()=>{run.st="menu";draw()};
+A.use=k=>{const[t,v]=FX[k],n=ITM[k];P.inv[k]--;
+if(t=="h"){const h=Math.min(v,P.mhp-P.hp);P.hp+=h;run.log.push(`${n}: healed ${h} HP.`)}
+else if(t=="m"){P.mult=v;run.log.push(`${n}: your next strike deals ×${v}.`)}
+else if(t=="z"){run.stun=v;run.log.push(`${n}: ${run.m.n} is stunned for ${v} turn(s).`)}
+else{run.hint=1;run.log.push("Sage’s Insight: the next riddle will whisper its answer.")}
+mturn()};
+function tick(){clearInterval(tm);const t0=Date.now();tm=setInterval(()=>{const l=run.lim*1000-(Date.now()-t0),f=$("#tb"),s=$("#ts");if(f)f.style.width=Math.max(0,l/(run.lim*10))+"%";if(s)s.textContent=Math.ceil(Math.max(l,0)/1000)+"s";if(l<=0)answer(null)},100)}
+function answer(v){clearInterval(tm);const m=run.m;
+if(v!==null&&String(v).trim()==run.pz.a){m.hp-=run.dmg;run.log.push(`Correct! You wound ${m.n} for ${run.dmg}.`)}
+else if(run.stun>0){run.stun--;run.log.push(`${v===null?"Time’s up":"Wrong"}, but ${m.n} is stunned and cannot punish you.`)}
+else{P.hp-=m.pen;run.log.push(`${v===null?"Time’s up!":"Wrong!"} ${m.n} hits you for ${m.pen}.`)}
+if(P.hp<=0)return lose();if(m.hp<=0)return win();run.st="menu";draw()}
+A.sub=()=>answer($("#ans").value);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.v)});
+addEventListener("keydown",e=>{if(e.target.id=="ans"){if(e.key=="Enter")answer(e.target.value);return}
+if(run&&run.st=="menu"){const k={1:"atk",2:"flee",3:"items"}[e.key];if(k)A[k]()}});
+title();
+</script>
+</body>
+</html>

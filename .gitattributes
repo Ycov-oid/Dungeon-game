@@ -1,0 +1,15 @@
+# Normalize line endings so Windows and other systems don't conflict
+* text=auto
+
+# Source files are text
+*.c text
+*.inc text
+*.html text
+*.md text
+
+# Never treat these as text
+*.exe binary
+*.dat binary
+
+# Show ui_server.inc as C in GitHub's language stats
+*.inc linguist-language=C

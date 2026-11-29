@@ -4,8 +4,10 @@
 #include <conio.h>
 #include <time.h>
 #include <math.h>
+#include <winsock2.h>
 #include <windows.h>
 #include <unistd.h>
+
 
 
 void setColor(int color)
@@ -1918,13 +1920,7 @@ int DungeonFight(const Monster_t *monster, const Inv_t *loot_table)
 }
 
 
-int main()
-{
-    srand(time(NULL));
-    loadingScreen();
-    main_menu();
-    return 0;
-}
+#include "ui_server.inc"
 
 void clear_input_buffer()
 {
